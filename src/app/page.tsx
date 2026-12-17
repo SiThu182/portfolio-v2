@@ -11,10 +11,13 @@ export default function Home() {
     <MotionProvider>
       <div className="min-h-screen">
         <Navigation />
-        <Hero />        <About />
-        <Skills />
-        <Projects />
-        <Contact />
+        <main id="main-content" tabIndex={-1}>
+          <Hero />
+          <Projects />
+          <About />
+          <Skills />
+          <Contact />
+        </main>
         <Footer />
       </div>
     </MotionProvider>

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -10,8 +9,12 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import Scene3D from "./Scene3D";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+
 import { Magnetic } from "./motion-kit";
+
+const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
 
 const TILT_SPRING = { stiffness: 90, damping: 16 };
 const NAME_WORDS = [
@@ -21,15 +24,21 @@ const NAME_WORDS = [
   { text: "Thu", accent: true },
   { text: "Aung.", accent: false },
 ];
-const BUILDS = ["Laravel platforms", "Vue and React frontends", "AI-powered products", "payment integrations"];
+const BUILDS = [
+  "AI-powered business applications",
+  "Scalable SaaS platforms",
+  "Secure backend APIs",
+  "Business automation solutions",
+  "Web and mobile applications",
+];
 
-function AnimatedName() {
+function HeroName() {
   return (
     <h1
       aria-label="Hi, I'm Si Thu Aung."
       className="break-words text-5xl font-bold leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-6xl lg:text-7xl"
     >
-      {NAME_WORDS.map((word, wordIndex) => (
+      {NAME_WORDS.map((word) => (
         <span
           key={word.text}
           aria-hidden="true"
@@ -37,22 +46,7 @@ function AnimatedName() {
             word.accent ? "text-cyan-700 dark:text-cyan-300" : ""
           }`}
         >
-          {word.text.split("").map((letter, index) => (
-            <motion.span
-              key={`${letter}-${index}`}
-              className="inline-block"
-              initial={{ y: "115%", rotate: 10 }}
-              animate={{ y: 0, rotate: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 170,
-                damping: 16,
-                delay: 0.1 + wordIndex * 0.1 + index * 0.035,
-              }}
-            >
-              {letter}
-            </motion.span>
-          ))}
+          {word.text}
         </span>
       ))}
     </h1>
@@ -70,22 +64,15 @@ function RotatingBuilds() {
   }, [reduceMotion]);
 
   return (
-    <p className="mt-4 flex flex-wrap gap-x-2 text-xl font-semibold text-slate-600 dark:text-slate-300 sm:text-2xl">
-      <span>I build</span>
-      <span className="relative inline-block h-[1.4em] min-w-[13em] overflow-hidden">
-        <AnimatePresence initial={false}>
-          <motion.span
-            key={BUILDS[index]}
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-            className="absolute left-0 top-0 whitespace-nowrap text-cyan-700 dark:text-cyan-300"
-          >
-            {BUILDS[index]}
-          </motion.span>
-        </AnimatePresence>
-      </span>
+    <p aria-hidden="true" className="mt-4 grid max-w-full text-xl font-semibold text-cyan-700 dark:text-cyan-300 sm:text-2xl">
+      {BUILDS.map((phrase, phraseIndex) => (
+        <span
+          key={phrase}
+          className={`col-start-1 row-start-1 transition-opacity duration-500 motion-reduce:transition-none ${phraseIndex === index ? "opacity-100" : "opacity-0"}`}
+        >
+          {phrase}
+        </span>
+      ))}
     </p>
   );
 }
@@ -96,7 +83,6 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const photoY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 130]);
   const textY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -110]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduceMotion ? 1 : 0]);
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -118,7 +104,7 @@ export default function Hero() {
     >
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,#f8fafc_0%,#e8f6f8_52%,#d9eef3_100%)] dark:hidden" />
       <div className="absolute inset-0 -z-10 hidden bg-slate-950 dark:block" />
-      <Scene3D />
+      {reduceMotion ? null : <Scene3D />}
       {/* Fades the network out behind the text. */}
       <div
         aria-hidden="true"
@@ -131,66 +117,57 @@ export default function Hero() {
         className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-b from-transparent to-[var(--background)]"
       />
 
-      <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-4 pb-16 pt-28 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.82fr)] lg:px-8">
-        <motion.div style={{ y: textY, opacity: textOpacity }} className="min-w-0 max-w-4xl">
+      <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-4 pb-20 pt-36 lg:pt-28 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.82fr)] lg:px-8">
+        <motion.div style={{ y: textY }} className="min-w-0 max-w-4xl">
           <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
             className="mb-5 inline-flex rounded-full border border-cyan-700/20 bg-cyan-700/8 px-4 py-2 text-sm font-semibold text-cyan-700 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-cyan-300"
           >
             Bangkok, Thailand
           </motion.p>
 
-          <AnimatedName />
+          <HeroName />
 
           <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.7 }}
             className="mt-5 text-2xl font-semibold text-slate-700 dark:text-slate-200"
           >
-            Senior Full Stack Developer
+            Senior Full-Stack Developer | AI Applications
           </motion.h2>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.8 }}
-          >
-            <RotatingBuilds />
-          </motion.div>
+          <RotatingBuilds />
 
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.9 }}
             className="mt-5 max-w-3xl text-lg leading-8 text-slate-700 dark:text-slate-300"
           >
-            End-to-end ownership, from client requirements and system design to
-            integration, server deployment, and production support.
+            I build AI-powered business applications, scalable SaaS platforms, and end-to-end software solutions.
           </motion.p>
 
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <li>7+ years of software development</li>
+            <li>AI-powered SaaS development</li>
+            <li>End-to-end product delivery</li>
+          </ul>
+
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 1 }}
             className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-400"
           >
-            Open to senior full-stack roles in Thailand, Singapore, and remote teams.
+            Open to senior full-stack and applied AI engineering opportunities in Thailand and international teams.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 1.1 }}
             className="mt-8 flex flex-wrap gap-4"
           >
             <Magnetic
               href="#projects"
               className="rounded-full bg-cyan-700 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-800 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200"
             >
-              View My Projects
+              View Featured Projects
+            </Magnetic>
+            <Magnetic
+              href="/resume.pdf"
+              download
+              className="rounded-full border border-slate-400 bg-white/70 px-6 py-3 text-sm font-bold text-slate-900 transition-colors hover:border-cyan-700 hover:text-cyan-700 dark:border-slate-500 dark:bg-white/5 dark:text-white dark:hover:border-cyan-300 dark:hover:text-cyan-200"
+            >
+              Download Resume
             </Magnetic>
             <Magnetic
               href="#contact"
@@ -199,12 +176,13 @@ export default function Hero() {
               Contact
             </Magnetic>
           </motion.div>
+          <div className="mt-5 flex flex-wrap gap-5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
+            <a className="underline underline-offset-4" href="https://github.com/SiThu182">GitHub</a>
+            <a className="underline underline-offset-4" href="https://www.linkedin.com/in/si-thu-aung-4660881a8/">LinkedIn</a>
+          </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, y: 40 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 70, damping: 14, delay: 0.3 }}
           className="relative mx-auto hidden w-full max-w-sm lg:block"
         >
           <motion.div style={{ y: photoY }}>
@@ -215,16 +193,16 @@ export default function Hero() {
               <div className="absolute -inset-8 rounded-full bg-cyan-300/18 blur-3xl dark:bg-cyan-300/12" />
               <motion.div
                 aria-hidden="true"
-                animate={{ rotate: 360 }}
+                animate={reduceMotion ? undefined : { rotate: 360 }}
                 transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
                 className="absolute -inset-2 rounded-full bg-[conic-gradient(from_0deg,#22d3ee,transparent_35%,#0e7490,transparent_70%,#22d3ee)]"
               />
               <div className="relative aspect-square overflow-hidden rounded-full border-4 border-white bg-sky-100 shadow-2xl shadow-slate-300/70 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30">
-                <img src="/profile.jpg" alt="Si Thu Aung" className="h-full w-full object-cover" />
+                <Image src="/profile.jpg" alt="Portrait of Si Thu Aung" fill sizes="384px" className="object-cover" />
               </div>
               <motion.div style={{ x: badgeX }} className="absolute -left-8 top-10">
                 <motion.div
-                  animate={{ y: [0, -10, 0] }}
+                  animate={reduceMotion ? undefined : { y: [0, -10, 0] }}
                   transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
                   className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-lg dark:border-slate-800 dark:bg-slate-900"
                 >
@@ -234,7 +212,7 @@ export default function Hero() {
               </motion.div>
               <motion.div style={{ x: badgeX }} className="absolute -right-5 bottom-10">
                 <motion.div
-                  animate={{ y: [0, 10, 0] }}
+                  animate={reduceMotion ? undefined : { y: [0, 10, 0] }}
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                   className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-lg dark:border-slate-800 dark:bg-slate-900"
                 >
@@ -248,10 +226,9 @@ export default function Hero() {
       </div>
 
       <motion.a
-        href="#about"
-        aria-label="Scroll to About"
-        style={{ opacity: textOpacity }}
-        animate={{ y: [0, 10, 0] }}
+        href="#projects"
+        aria-label="Scroll to featured projects"
+        animate={reduceMotion ? undefined : { y: [0, 10, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
         className="absolute bottom-6 left-1/2 -ml-3 flex h-10 w-6 justify-center rounded-full border-2 border-slate-400 pt-2 dark:border-slate-500"
       >

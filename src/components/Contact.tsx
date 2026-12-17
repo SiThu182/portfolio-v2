@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import { RevealHeading } from "./motion-kit";
 
 const links = [
@@ -28,20 +27,15 @@ const links = [
 ];
 
 export default function Contact() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
     <section
       id="contact"
       className="section-shell bg-white/70 text-slate-950 dark:bg-slate-950 dark:text-white"
-      ref={ref}
+
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-          transition={{ duration: 0.6 }}
+        <div
           className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start"
         >
           <div>
@@ -50,7 +44,7 @@ export default function Contact() {
             </p>
             <RevealHeading text="Get in touch." className="text-5xl font-black tracking-tight sm:text-7xl" />
             <p className="mt-5 max-w-xl leading-8 text-slate-700 dark:text-slate-300">
-              I am open to senior full-stack roles in Thailand, Singapore, and remote teams.
+              Open to senior full-stack and applied AI engineering opportunities in Thailand and international teams.
               Burmese is my native language, and English is my intermediate working language.
             </p>
           </div>
@@ -62,8 +56,9 @@ export default function Contact() {
                 whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.98 }}
                 href={link.href}
-                target={link.href.startsWith("http") || link.href.endsWith(".pdf") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") || link.href.endsWith(".pdf") ? "noopener noreferrer" : undefined}
+                download={link.href.endsWith(".pdf") || undefined}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-cyan-700/50 hover:bg-cyan-50/40 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-cyan-300/50 dark:hover:bg-white/[0.07]"
               >
                 <p className="text-sm font-bold text-cyan-700 dark:text-cyan-300">{link.label}</p>
@@ -71,7 +66,7 @@ export default function Contact() {
               </motion.a>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
