@@ -2,53 +2,27 @@
 
 import {
   motion,
-  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
   type HTMLMotionProps,
 } from "framer-motion";
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { type PointerEvent, type ReactNode } from "react";
 
 const SPRING = { stiffness: 120, damping: 20 };
 
-/** Heading whose words slide up from behind a mask when scrolled into view. */
 export function RevealHeading({ text, className }: { text: string; className?: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
-
-  return (
-    <h2 ref={ref} aria-label={text} className={className}>
-      {text.split(" ").map((word, index) => (
-        <span
-          key={`${word}-${index}`}
-          aria-hidden="true"
-          className="mr-[0.25em] -mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom"
-        >
-          <motion.span
-            className="inline-block"
-            initial={{ y: "115%" }}
-            animate={isInView ? { y: 0 } : { y: "115%" }}
-            transition={{ duration: 0.7, delay: index * 0.07, ease: [0.2, 0.8, 0.2, 1] }}
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
-    </h2>
-  );
+  return <h2 className={className}>{text}</h2>;
 }
 
 /** Card that tilts toward the cursor, with a spotlight that follows it. */
 export function TiltCard({
   children,
   className = "",
-  delay = 0,
 }: {
   children: ReactNode;
   className?: string;
-  delay?: number;
 }) {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
@@ -68,10 +42,6 @@ export function TiltCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
       onPointerMove={onMove}
       onPointerLeave={() => {
@@ -103,8 +73,8 @@ export function Magnetic({ children, ...props }: HTMLMotionProps<"a">) {
     <motion.a
       {...props}
       style={{ x, y }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.96 }}
+      whileHover={reduceMotion ? undefined : { scale: 1.05 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
       onPointerMove={(event) => {
         if (reduceMotion || event.pointerType !== "mouse") return;
         const rect = event.currentTarget.getBoundingClientRect();

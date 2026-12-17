@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
 import { RevealHeading } from "./motion-kit";
 
@@ -36,34 +36,27 @@ const experience = [
 ];
 
 export default function About() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
   const timelineRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 0.75", "end 0.6"] });
   const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <section id="about" className="section-shell" ref={ref}>
+    <section id="about" className="section-shell">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.6 }}
-          >
+          <div>
             <p className="section-label mb-3">About Me</p>
             <RevealHeading
               text="I work across product, backend, frontend, and deployment."
               className="text-4xl font-bold tracking-tight text-slate-950 dark:text-white"
             />
             <p className="mt-6 text-lg leading-8 text-slate-700 dark:text-slate-300">
-              I am a Senior Full Stack Developer based in Myanmar with 7+ years of experience
-              across education, government, healthcare, and  ecommerce projects. I usually
-              work from requirements and client meetings through system design, implementation,
-              integration, deployment, and production release support. My strongest stack is PHP
-              and Laravel with Vue or React, and I also use AI tools and LLM APIs in my recent work.
+              I am a Senior Full-Stack Developer based in Bangkok, Thailand, with 7+ years of experience building, deploying, and maintaining web and mobile applications across education, healthcare, government, and e-commerce.
             </p>
-          </motion.div>
+            <p className="mt-4 text-lg leading-8 text-slate-700 dark:text-slate-300">
+              My recent work focuses on AI-powered SaaS applications, business automation, LLM API integration, and scalable full-stack architecture. I have experience working with Australian service business requirements and managing software delivery from initial requirements to production support.
+            </p>
+          </div>
 
           <div ref={timelineRef} className="relative space-y-4 pl-8">
             <div aria-hidden="true" className="absolute bottom-0 left-2 top-0 w-0.5 bg-slate-200 dark:bg-slate-800">
@@ -73,12 +66,8 @@ export default function About() {
               />
             </div>
             {experience.map((item) => (
-              <motion.article
+              <article
                 key={`${item.company}-${item.role}`}
-                initial={{ opacity: 0, x: 32 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
                 className="relative rounded-2xl border border-slate-200 bg-white/84 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
               >
                 <span
@@ -101,7 +90,7 @@ export default function About() {
                 <p className="mt-4 leading-7 text-slate-700 dark:text-slate-300">
                   {item.details}
                 </p>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
